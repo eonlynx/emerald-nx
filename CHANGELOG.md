@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.1-switch
+
+Backports for Emerald NX from [Emerald 3DS v0.6.1](https://github.com/ZallaxDev/emerald-3ds/releases/tag/v0.6.1).
+
+- Select + B on the title screen no longer enters the GBA link-cable updater.
+- Visible encounters spawn and wander only within their own map.
+- The map header shows a cave's name while the marker stays at its entrance.
+- The summary marks stats raised by nature in red and lowered stats in blue.
+- Spanish and Portuguese labels display º and ª.
+
 ## 0.6.0 – 2026-11-25
 
 Emerald NX, the first Nintendo Switch port. The 3DS and Android ports remain

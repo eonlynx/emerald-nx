@@ -1292,7 +1292,8 @@ static void PlateBounds(int x, int y, int w, int h, int *x0, int *y0, int *x1, i
  * labels. A string too wide for its room takes the game's narrow cut of its
  * font (FitFont); a label that still does not fit is cut at its room's edge.
  */
-enum { STYLE_WHITE, STYLE_INK, STYLE_GREEN, STYLE_GRAY, STYLE_RED, STYLE_SOFT, STYLE_MALE, STYLE_FEMALE, STYLE_COUNT };
+enum { STYLE_WHITE, STYLE_INK, STYLE_GREEN, STYLE_GRAY, STYLE_RED, STYLE_SOFT, STYLE_MALE, STYLE_FEMALE,
+       STYLE_BLUE, STYLE_COUNT };
 typedef struct { u16 fg, shadow; bool8 outlined; } TextStyle;
 static TextStyle sStyle[STYLE_COUNT];
 
@@ -1310,6 +1311,7 @@ static void InitStyles(void)
     /* The gender signs, the game's blue and red. */
     sStyle[STYLE_MALE] = (TextStyle){PackRgb(64, 136, 248), PackRgb(200, 216, 248), FALSE};
     sStyle[STYLE_FEMALE] = (TextStyle){PackRgb(248, 96, 96), PackRgb(248, 200, 200), FALSE};
+    sStyle[STYLE_BLUE] = (TextStyle){PackRgb(40, 96, 208), PackRgb(184, 200, 240), FALSE};
     BuildPhi();
 }
 

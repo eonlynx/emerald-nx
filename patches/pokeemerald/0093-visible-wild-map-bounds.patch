@@ -1,0 +1,59 @@
+Backport the v0.6.1 visible encounter map boundaries onto the Switch
+patch stack. Keep the original bounds when the camera crosses maps.
+
+diff --git i/src/wild_encounter.c w/src/wild_encounter.c
+index 2793170..a12f047 100644
+--- i/src/wild_encounter.c
++++ w/src/wild_encounter.c
+@@ -682,6 +682,7 @@ struct VisibleWild
+     s8 faceX, faceY;             /* the way it last walked */
+     u16 species, idle, sparkle;
+     s16 x, y;                    /* map coordinates (MAP_OFFSET included) */
++    s16 homeLeft, homeTop, homeRight, homeBottom;
+     u32 personality;
+ };
+
+@@ -1077,7 +1078,9 @@ static void VisibleTrySpawn(u16 headerId)
+         y = player->currentCoords.y + (s16)(Random() % (2 * VW_RANGE_Y + 1)) - VW_RANGE_Y;
+         if (VW_ABS(x - player->currentCoords.x) < VW_NEAREST && VW_ABS(y - player->currentCoords.y) < VW_NEAREST)
+             continue;
+-        if (VisibleAt(x, y, NULL) != NULL)
++        if (x < MAP_OFFSET || x >= MAP_OFFSET + gMapHeader.mapLayout->width
++         || y < MAP_OFFSET || y >= MAP_OFFSET + gMapHeader.mapLayout->height
++         || VisibleAt(x, y, NULL) != NULL)
+             continue;
+         water = MetatileBehavior_IsWaterWildEncounter(MapGridGetMetatileBehaviorAt(x, y));
+         info = water ? gWildMonHeaders[headerId].waterMonsInfo : GetLandMonsInfo(headerId);
+@@ -1101,6 +1104,9 @@ static void VisibleTrySpawn(u16 headerId)
+         v->water = water;
+         v->x = x;
+         v->y = y;
++        v->homeLeft = v->homeTop = MAP_OFFSET;
++        v->homeRight = MAP_OFFSET + gMapHeader.mapLayout->width;
++        v->homeBottom = MAP_OFFSET + gMapHeader.mapLayout->height;
+         v->dx = v->dy = 0;
+         v->progress = 0;
+         v->vanishing = FALSE;
+@@ -1197,6 +1203,11 @@ static void VisibleMove(struct VisibleWild *v, s16 px, s16 py, bool8 inWater)
+     dir = Random() % 4;
+     tx = v->x + sSteps[dir][0];
+     ty = v->y + sSteps[dir][1];
++    if (tx < v->homeLeft || tx >= v->homeRight || ty < v->homeTop || ty >= v->homeBottom)
++    {
++        v->idle = 30;
++        return;
++    }
+     if (tx == px && ty == py)
+     {
+         /* Into the player: a battle, if the player stands where it lives. */
+@@ -1229,6 +1240,10 @@ void VisibleWild_CameraShift(s16 dx, s16 dy)
+     {
+         sVisible[i].x -= dx;
+         sVisible[i].y -= dy;
++        sVisible[i].homeLeft -= dx;
++        sVisible[i].homeRight -= dx;
++        sVisible[i].homeTop -= dy;
++        sVisible[i].homeBottom -= dy;
+     }
+     sVisibleShifted = TRUE;
+ }

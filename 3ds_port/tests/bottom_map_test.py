@@ -96,6 +96,7 @@ def main():
 #include <string.h>
 #include <stdio.h>
 #include "3ds_clock_store.h"
+#include "3ds_locale_text.h"
 typedef uint8_t u8; typedef uint16_t u16; typedef uint32_t u32; typedef int8_t s8; typedef int16_t s16;
 typedef bool bool8;
 #define TRUE true
@@ -127,7 +128,10 @@ typedef bool bool8;
 struct ChooseMoveStruct { u8 data[64]; };
 /* The game's screens' views (3ds_game_views.h): only compared here. */
 struct CtrPartyView { u8 state, cursor, data[350]; u8 iconFrame[6]; s8 iconLift[6]; };
-struct CtrSummaryView { u8 state, page, data[400]; const u8 *picTiles; u32 picSum; };
+struct CtrSummaryView { u8 state, page, data[400]; const u8 *picTiles; u32 picSum, pid; bool8 isEgg; };
+enum { STYLE_RED, STYLE_BLUE, STYLE_GRAY };
+static const s8 gNatureStatTable[][5] = { {0}, {1, 0, -1, 0, 0} };
+static u8 GetNatureFromPersonality(u32 pid) { return pid % 2; }
 struct CtrBagView { u8 state, pocket, data[700]; };
 struct CtrDexView { u8 state, national, data[300]; };
 '''
@@ -198,7 +202,29 @@ static const struct WildPokemonHeader gWildMonHeaders[] = {
     {24,5,&caveAInfo,NULL,NULL,NULL}, {24,5,&caveBInfo,NULL,NULL,NULL}, {24,5,&caveCInfo,NULL,NULL,NULL},
     {0,3,&wideInfo,&seaWaterInfo,NULL,NULL},
     {0xFF,0xFF,NULL,NULL,NULL,NULL}};
-static struct { struct { int8_t mapGroup, mapNum; } location; } sSave1, *gSaveBlock1Ptr=&sSave1;
+enum { MAP_TYPE_UNDERGROUND, MAP_TYPE_UNKNOWN, MAP_TYPE_SECRET_BASE, MAP_TYPE_INDOOR };
+#define MAPSEC_DYNAMIC 212
+struct WarpData { int8_t mapGroup, mapNum; s16 x, y; };
+struct MapLayout { u16 width, height; };
+struct MapHeader { const struct MapLayout *mapLayout; u8 regionMapSectionId; bool allowEscaping; };
+static struct {
+    struct WarpData location, escapeWarp, dynamicWarp;
+    struct { s16 x, y; } pos;
+} sSave1, *gSaveBlock1Ptr = &sSave1;
+static const struct MapLayout sRouteLayout = {32, 16};
+static const struct MapHeader sRouteHeader = {&sRouteLayout, 1, false};
+static const struct MapHeader gMapHeader = {NULL, 2, true};
+static const struct { u8 x, y, width, height; } gRegionMapEntries[] = { {0}, {4, 5, 2, 1} };
+static u8 GetMapTypeByGroupAndId(int group, int map) {
+    (void)group;
+    (void)map;
+    return MAP_TYPE_UNDERGROUND;
+}
+static const struct MapHeader *Overworld_GetMapHeaderByGroupAndId(int group, int map) {
+    (void)group;
+    (void)map;
+    return &sRouteHeader;
+}
 static u16 sVars[0x100];
 static u16 VarGet(u16 id) {return sVars[id-0x4000];}
 static bool sTimed; static unsigned landGroup=99, landNum=99;
@@ -229,6 +255,8 @@ static bool8 RectAddPlate(void *r,u8 id) {(void)r;(void)id;return FALSE;}
 static u8 BattleCursorHit(const ViewState *s,u8 cursor) {(void)s;return cursor;}
 '''
     source += function(clock, 'bool CtrClockStore_NeedsNotice(')
+    source += function(bottom, 'static u8 PlayerRegionPosition(')
+    source += function((ROOT / 'src/3ds_bottom_game.inc').read_text(encoding='utf-8'), 'static u8 SummaryStatStyle(')
     source += between(bottom, 'enum { ENC_LAND', '};')
     for name in ('sEncLandRates', 'sEncWaterRates', 'sEncFishRates', 'sEncFirst', 'sEncSlots'):
         source += statement(bottom, 'static const u8 ' + name)
@@ -501,6 +529,21 @@ static void TestMark(void) {
 }
 int main(void) {
     (void)sCanvas;(void)gSpeciesNames;(void)blits;
+    u8 x, y;
+    sSave1.escapeWarp.x = 24;
+    sSave1.escapeWarp.y = 6;
+    assert(PlayerRegionPosition(&x, &y, TRUE) == 2);
+    assert(x == 6 && y == 7);
+    assert(PlayerRegionPosition(&x, &y, FALSE) == 1);
+    assert(x == 6 && y == 7);
+    assert(CtrLocale_Glyph(0xBA) == 0x2A);
+    assert(CtrLocale_Glyph(0xAA) == 0x2B);
+    struct CtrSummaryView summary = {.pid = 1};
+    assert(SummaryStatStyle(&summary, 0) == STYLE_GRAY);
+    assert(SummaryStatStyle(&summary, 1) == STYLE_RED);
+    assert(SummaryStatStyle(&summary, 5) == STYLE_BLUE);
+    summary.isEgg = TRUE;
+    assert(SummaryStatStyle(&summary, 1) == STYLE_GRAY);
     TestTables();
     TestExtras();
     TestInput();

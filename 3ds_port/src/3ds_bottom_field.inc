@@ -537,7 +537,7 @@ static void MapMovePick(int dx, int dy)
     {
         u8 x, y;
 
-        sPickMapsec = PlayerRegionPosition(&x, &y);
+        sPickMapsec = PlayerRegionPosition(&x, &y, FALSE);
         if (sPickMapsec == MAPSEC_NONE)
             return;
         sPickX = x;

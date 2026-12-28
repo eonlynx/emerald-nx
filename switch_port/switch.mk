@@ -68,7 +68,7 @@ TARGET := emerald3ds
 GAME_NRO := emerald-game.nro
 APP_TITLE := Emerald NX
 APP_AUTHOR := Zallax / eonlynx
-APP_VERSION := 0.5.0-switch
+APP_VERSION := 0.6.1-switch
 ROOT := ..
 SCRIPTS := ../tools/port_common
 EXESUFFIX :=
@@ -212,7 +212,7 @@ $(TARGET).elf: $(LINK_OBJS) build/emerald_switch_release.ld build/switch_release
 # The linker creates the map as a byproduct of the release link.
 build/$(TARGET).map: $(TARGET).elf ;
 
-$(TARGET).nacp: Makefile
+$(TARGET).nacp: Makefile $(SWITCH_PORT)/switch.mk
 	$(DEVKITPRO)/tools/bin/nacptool --create "$(APP_TITLE)" "$(APP_AUTHOR)" "$(APP_VERSION)" $@
 
 $(GAME_NRO): $(TARGET).elf $(TARGET).nacp $(SWITCH_PORT)/icon.jpg

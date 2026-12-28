@@ -1,0 +1,48 @@
+Backport the v0.6.1 title-screen fix to Switch. The GBA link-cable berry
+updater cannot run on Switch, so leave the title screen active.
+
+diff --git i/src/title_screen.c w/src/title_screen.c
+index 12a68af..0f01d97 100644
+--- i/src/title_screen.c
++++ w/src/title_screen.c
+@@ -79,7 +79,9 @@ static void Task_TitleScreenPhase3(u8);
+ static void CB2_GoToMainMenu(void);
+ static void CB2_GoToClearSaveDataScreen(void);
+ static void CB2_GoToResetRtcScreen(void);
++#ifndef PLATFORM_SWITCH
+ static void CB2_GoToBerryFixScreen(void);
++#endif
+ static void CB2_GoToCopyrightScreen(void);
+ static void UpdateLegendaryMarkingColor(u8);
+
+@@ -895,12 +897,14 @@ static void Task_TitleScreenPhase3(u8 taskId)
+         BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
+         SetMainCallback2(CB2_GoToResetRtcScreen);
+     }
++#ifndef PLATFORM_SWITCH
+     else if (JOY_HELD(BERRY_UPDATE_BUTTON_COMBO) == BERRY_UPDATE_BUTTON_COMBO)
+     {
+         FadeOutBGM(4);
+         BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
+         SetMainCallback2(CB2_GoToBerryFixScreen);
+     }
++#endif
+     else
+     {
+         SetGpuReg(REG_OFFSET_BG2Y_L, 0);
+@@ -949,6 +953,7 @@ static void CB2_GoToResetRtcScreen(void)
+         SetMainCallback2(CB2_InitResetRtcScreen);
+ }
+
++#ifndef PLATFORM_SWITCH
+ static void CB2_GoToBerryFixScreen(void)
+ {
+     if (!UpdatePaletteFade())
+@@ -957,6 +962,7 @@ static void CB2_GoToBerryFixScreen(void)
+         SetMainCallback2(CB2_InitBerryFixProgram);
+     }
+ }
++#endif
+
+ static void UpdateLegendaryMarkingColor(u8 frameNum)
+ {

@@ -16,7 +16,7 @@ DATA        :=
 INCLUDES    := source
 APP_TITLE   := Emerald NX
 APP_AUTHOR  := Zallax / eonlynx
-APP_VERSION := 0.5.0-switch
+APP_VERSION := 0.6.1-switch
 
 ARCH    := -march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE
 CFLAGS  := -g -Wall -O2 -ffunction-sections $(ARCH) $(DEFINES)
@@ -93,6 +93,7 @@ DEPENDS := $(OFILES:.o=.d)
 all: $(OUTPUT).nro
 
 $(OUTPUT).nro : $(OUTPUT).elf $(OUTPUT).nacp
+$(OUTPUT).nacp : $(TOPDIR)/Makefile
 $(OUTPUT).elf : $(OFILES)
 $(OFILES_SRC) : $(HFILES_BIN)
 
