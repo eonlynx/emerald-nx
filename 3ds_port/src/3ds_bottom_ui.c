@@ -3034,12 +3034,12 @@ void CtrBattleMenu_TargetInput(void)
 /* Snapshots                                                                */
 /* ------------------------------------------------------------------------ */
 
-static u8 PlayerRegionPosition(u8 *outX, u8 *outY)
+static u8 PlayerRegionPosition(u8 *outX, u8 *outY, bool8 useAreaName)
 {
     /* region_map.c's InitMapBasedOnPlayerLocation, without its UI state. */
     const struct MapHeader *header = &gMapHeader;
     u16 mapWidth, mapHeight, x, y, scale;
-    u8 mapsec;
+    u8 mapsec, areaName = MAPSEC_NONE;
 
     switch (GetMapTypeByGroupAndId(gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum))
     {
@@ -3052,6 +3052,7 @@ static u8 PlayerRegionPosition(u8 *outX, u8 *outY)
             x = gSaveBlock1Ptr->escapeWarp.x;
             y = gSaveBlock1Ptr->escapeWarp.y;
             mapsec = header->regionMapSectionId;
+            areaName = gMapHeader.regionMapSectionId;
         }
         else
         {
@@ -3104,7 +3105,7 @@ static u8 PlayerRegionPosition(u8 *outX, u8 *outY)
     /* 1 and 2 are region_map.c's MAPCURSOR_X_MIN / MAPCURSOR_Y_MIN. */
     *outX = gRegionMapEntries[mapsec].x + x + 1;
     *outY = gRegionMapEntries[mapsec].y + y + 2;
-    return mapsec;
+    return useAreaName && areaName < MAPSEC_NONE ? areaName : mapsec;
 }
 
 static void CopyText(u8 *dst, int size, const u8 *src)
@@ -3657,7 +3658,7 @@ static void Snapshot(ViewState *s, u8 mode, u8 pressed)
     {
         /* The header: the area's name and the map extras' toggle with it,
          * the Repel, the clock. */
-        s->mapsec = PlayerRegionPosition(&s->cursorX, &s->cursorY);
+        s->mapsec = PlayerRegionPosition(&s->cursorX, &s->cursorY, TRUE);
         if (s->screen == SCR_MAP)
         {
             s->pickMapsec = sPickMapsec;
@@ -6359,7 +6360,7 @@ void CtrBottom_OpenFlyMap(u8 slot, bool8 fromBag)
     sFocus = FOCUS_NONE;
     sInside = INSIDE_NONE;
     /* The cursor where the player is, as CB2_OpenFlyMap has it. */
-    sPickMapsec = PlayerRegionPosition(&x, &y);
+    sPickMapsec = PlayerRegionPosition(&x, &y, FALSE);
     sPickX = x;
     sPickY = y;
     sPickPos = sPickMapsec != MAPSEC_NONE ? CtrRegionMap_PosWithinMapSec(x, y, sPickMapsec) : 0;
@@ -6421,7 +6422,7 @@ static void MapTap(u8 id)
 
             if (sPickMapsec != MAPSEC_NONE)
                 MapZoomTo(sPickX, sPickY, PickPanelWidth(sPickMapsec, sPickPos));
-            else if (PlayerRegionPosition(&x, &y) != MAPSEC_NONE)
+            else if (PlayerRegionPosition(&x, &y, FALSE) != MAPSEC_NONE)
                 MapZoomTo(x, y, 0);
             else
                 MapZoomTo(MAP_PIC_W / 16, MAP_PIC_H / 16, 0);

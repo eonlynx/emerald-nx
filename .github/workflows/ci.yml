@@ -78,6 +78,8 @@ jobs:
         run: make -C build/upstream/3ds_port verify PYTHON=python3
       - name: Production timed encounter rules
         run: python3 3ds_port/tests/encounter_tables_test.py --tree build/upstream
+      - name: Visible encounters stay within their spawning map
+        run: python3 3ds_port/tests/visible_wild_bounds_test.py --tree build/upstream
       - name: Production berry clock integration
         run: python3 3ds_port/tests/berry_clock_test.py --tree build/upstream
       - name: Engine-only 3DSX
